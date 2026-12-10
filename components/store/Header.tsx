@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import CartDrawer from './CartDrawer'
 import BrandLogo from './BrandLogo'
 import SectionSwitch from './SectionSwitch'
+import SectionCurtain from './SectionCurtain'
 import { useLang } from '@/lib/i18n/client'
 import { LANGS } from '@/lib/i18n'
 import { DEFAULT_MIN_QTY, MANAGER_WHATSAPP_PRETTY, whatsappLink } from '@/lib/wholesale'
@@ -64,6 +65,7 @@ export default function Header({ section }: { section?: string | null }) {
         </div>
       </div>
 
+      <SectionCurtain />
       {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} />}
     </>
   )
