@@ -49,7 +49,7 @@ export default function Footer() {
           <ul>
             <li><Link href="/about">{t('О бренде')}</Link></li>
             <li><a href="https://www.instagram.com/pod_platiem.official/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-            <li><a href="https://wa.me/77001234567">WhatsApp</a></li>
+            <li><a href="https://wa.me/77054857133">WhatsApp</a></li>
             <li><a>{t('Казахстан · Кыргызстан · Узбекистан')}</a></li>
           </ul>
         </div>

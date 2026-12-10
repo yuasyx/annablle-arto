@@ -262,7 +262,7 @@ export default function AboutClient() {
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {[
-                ['WhatsApp', '+7 700 123 45 67', 'https://wa.me/77001234567'],
+                ['WhatsApp', '+7 705 485 71 33', 'https://wa.me/77054857133'],
                 ['Instagram', '@pod_platiem.official', 'https://www.instagram.com/pod_platiem.official/'],
                 ['Email', 'podplatiem@gmail.com', 'mailto:podplatiem@gmail.com'],
               ].map(([label, val, href]) => (
