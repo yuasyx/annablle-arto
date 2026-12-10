@@ -8,11 +8,11 @@ const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:i
 export const metadata: Metadata = {
   metadataBase: new URL('https://podplatiem.com'),
   verification: { google: 'iAobtB07L6xt5GasPfduNv2v7LqHG63L9VExtgGlH8I' },
-  title: 'POD PLATIEM — Женское бельё в Казахстане, Кыргызстане и Узбекистане',
-  description: 'Изысканное женское бельё с доставкой по Казахстану, Кыргызстану и Узбекистану. Оплата банковской картой Visa, Mastercard.',
+  title: 'POD PLATIEM — трусики и тапки оптом в Казахстане',
+  description: 'Оптовые продажи женских трусиков и домашних тапочек от 10 штук. Цены от 10 и от 20 штук, доставка по Казахстану, в Кыргызстан и Узбекистан.',
   openGraph: {
-    title: 'POD PLATIEM — Женское бельё в Казахстане, Кыргызстане и Узбекистане',
-    description: 'Изысканное женское бельё с доставкой по Казахстану, Кыргызстану и Узбекистану. Оплата банковской картой Visa, Mastercard.',
+    title: 'POD PLATIEM — трусики и тапки оптом',
+    description: 'Оптовые продажи женских трусиков и домашних тапочек от 10 штук. Доставка по Казахстану, в Кыргызстан и Узбекистан.',
     url: 'https://podplatiem.com',
     siteName: 'POD PLATIEM',
     locale: 'ru_RU',

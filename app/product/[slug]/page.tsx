@@ -2,68 +2,33 @@ export const revalidate = 0  // всегда свежие данные: прав
 import { supabase } from '@/lib/supabase'
 import Header from '@/components/store/Header'
 import Footer from '@/components/store/Footer'
-import ProductDetail from '@/components/store/ProductDetail'
+import OptProductDetail from '@/components/store/OptProductDetail'
 import { notFound } from 'next/navigation'
+import { PRODUCT_SELECT, isStoreProduct, loadProducts } from '@/lib/storefront'
 
-export default async function ProductPage({
-  params,
-}: {
-  params: { slug: string }
-}) {
+export default async function ProductPage({ params }: { params: { slug: string } }) {
   const { data: product } = await supabase
     .from('products')
-    .select('*, categories(*), product_variants(*)')
+    .select(PRODUCT_SELECT)
     .eq('slug', params.slug)
     .single()
 
-  if (!product) notFound()
+  // Старый ассортимент (бельё) и скрытые товары на сайте не открываются
+  if (!product || product.is_hidden || !isStoreProduct(product)) notFound()
 
-  // Цвета товара (с фото для каждого цвета)
   const { data: colors } = await supabase
     .from('product_colors')
     .select('*')
     .eq('product_id', product.id)
     .order('sort_order', { ascending: true })
 
-  // Товары той же коллекции — по префиксу артикула ("8189-057 ..." -> "8189-")
-  let collectionProducts: any[] = []
-  const artMatch = (product.name || '').match(/^(\d{3,4})-/)
-  const collPrefix = artMatch ? artMatch[1] + '-' : null
-  if (collPrefix) {
-    const { data } = await supabase
-      .from('products')
-      .select('*, categories(*), product_variants(*)')
-      .ilike('name', collPrefix + '%')
-      .neq('id', product.id)
-      .eq('in_stock', true)
-      .eq('is_hidden', false)
-      .not('images', 'is', null)
-      .not('images', 'eq', '{}')
-      .limit(12)
-    collectionProducts = data || []
-  }
-
-  // Похожие товары той же категории (используем как fallback если нет коллекции)
-  const { data: related } = await supabase
-    .from('products')
-    .select('*, categories(*), product_variants(*)')
-    .eq('category_id', product.category_id)
-    .neq('id', product.id)
-    .eq('in_stock', true)
-    .eq('is_hidden', false)
-    .not('images', 'is', null)
-    .not('images', 'eq', '{}')
-    .limit(4)
+  const section = (product.categories as any)?.section
+  const related = (await loadProducts({ section, limit: 9 })).filter(p => p.id !== product.id).slice(0, 8)
 
   return (
     <main>
-      <Header />
-      <ProductDetail
-        product={product}
-        colors={colors || []}
-        related={related || []}
-        collectionProducts={collectionProducts}
-      />
+      <Header section={section} />
+      <OptProductDetail product={product} colors={colors || []} related={related} />
       <Footer />
     </main>
   )

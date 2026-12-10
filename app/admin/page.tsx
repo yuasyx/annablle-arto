@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@supabase/supabase-js'
-import { PROMOS, promoLabel } from '@/lib/promos'
+import { SECTIONS, DEFAULT_MIN_QTY, productTiers } from '@/lib/wholesale'
 
 let _sb: ReturnType<typeof createClient> | null = null
 function getSupabaseClient() {
@@ -23,6 +23,10 @@ type Product = {
   description?: string
   price: number
   price_old?: number
+  price_10?: number | null
+  price_20?: number | null
+  min_qty?: number | null
+  category_id?: string | null
   in_stock: boolean
   is_new: boolean
   is_featured: boolean
@@ -30,7 +34,7 @@ type Product = {
   promos?: string[] | null
   images: string[]
   created_at: string
-  categories?: { name: string; slug: string } | null
+  categories?: { name: string; slug: string; section?: string | null } | null
   product_variants?: { size: string; color?: string }[]
 }
 
@@ -48,12 +52,16 @@ type Order = {
   notes?: string
   total_amount: number
   created_at: string
+  order_items?: { product_name: string; size?: string; color?: string; qty: number; price: number }[]
 }
 
-type Category = { id: string; name: string; slug: string }
+type Category = { id: string; name: string; slug: string; section?: string | null }
+
+const SECTION_KEYS = SECTIONS.map(s => s.key) as string[]
+const isStoreCat = (c?: { section?: string | null } | null) => !!c?.section && SECTION_KEYS.includes(c.section)
 
 const STATUS_LABELS: Record<string, string> = {
-  pending: 'Новый',
+  pending: 'Новая заявка',
   paid: 'Оплачен',
   shipped: 'Отправлен',
   delivered: 'Доставлен',
@@ -121,12 +129,12 @@ export default function AdminPage() {
   const [editProduct, setEditProduct] = useState<Product | null>(null)
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
   const [form, setForm] = useState<{
-    name: string; description: string; price: string; price_old: string;
+    name: string; description: string; price: string; price_old: string; price_10: string; price_20: string; min_qty: string;
     category_id: string; is_new: boolean; is_featured: boolean; in_stock: boolean; is_hidden: boolean;
     promos: string[];
     colors: { name: string; hex: string; images: string; sizes: string }[];
   }>({
-    name: '', description: '', price: '', price_old: '',
+    name: '', description: '', price: '', price_old: '', price_10: '', price_20: '', min_qty: '',
     category_id: '', is_new: false, is_featured: false, in_stock: true, is_hidden: false, promos: [],
     colors: [{ name: 'Основной', hex: '#3a2828', images: '', sizes: 'XS,S,M,L,XL' }],
   })
@@ -136,6 +144,7 @@ export default function AdminPage() {
   const [uploadingColorIdx, setUploadingColorIdx] = useState<number | null>(null)
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 })
   const [searchQuery, setSearchQuery] = useState('')
+  const [showOld, setShowOld] = useState(false) // старый ассортимент (бельё) скрыт с сайта
 
   useEffect(() => { setMounted(true) }, [])
   if (!mounted) return null
@@ -214,9 +223,9 @@ export default function AdminPage() {
   function openAddForm() {
     setEditProduct(null)
     setForm({
-      name: '', description: '', price: '', price_old: '',
-      category_id: categories[0]?.id || '', is_new: false, is_featured: false, in_stock: true, is_hidden: false, promos: [],
-      colors: [{ name: 'Основной', hex: '#3a2828', images: '', sizes: 'XS,S,M,L,XL' }],
+      name: '', description: '', price: '', price_old: '', price_10: '', price_20: '', min_qty: '',
+      category_id: categories.find(isStoreCat)?.id || '', is_new: false, is_featured: false, in_stock: true, is_hidden: false, promos: [],
+      colors: [{ name: 'Основной', hex: '#3a2828', images: '', sizes: 'S,M,L,XL' }],
     })
     setShowForm(true)
   }
@@ -256,6 +265,7 @@ export default function AdminPage() {
     setForm({
       name: p.name, description: p.description || '', price: String(p.price),
       price_old: p.price_old ? String(p.price_old) : '',
+      price_10: p.price_10 ? String(p.price_10) : '', price_20: p.price_20 ? String(p.price_20) : '', min_qty: p.min_qty ? String(p.min_qty) : '',
       category_id: (p.categories as any)?.id || (p as any).category_id || '',
       is_new: p.is_new, is_featured: p.is_featured, in_stock: p.in_stock, is_hidden: p.is_hidden,
       promos: p.promos || [],
@@ -362,8 +372,12 @@ export default function AdminPage() {
       name: form.name,
       slug: editProduct?.slug || slugify(form.name) + '-' + Date.now(),
       description: form.description,
-      price: Number(form.price),
+      // Розничная цена обязательна в базе: если её не заполнили, берём оптовую от 10 шт
+      price: Number(form.price) || Number(form.price_10) || 0,
       price_old: form.price_old ? Number(form.price_old) : null,
+      price_10: form.price_10 ? Number(form.price_10) : null,
+      price_20: form.price_20 ? Number(form.price_20) : null,
+      min_qty: form.min_qty ? Number(form.min_qty) : null,
       category_id: form.category_id || null,
       is_new: form.is_new,
       is_featured: form.is_featured,
@@ -371,14 +385,12 @@ export default function AdminPage() {
       is_hidden: form.is_hidden,
       images: mainImages,
     }
-    // Акции (1+1=3 и т.п.). Сохраняем, только если в базе уже есть колонка promos —
-    // иначе сохранение товара упало бы до выполнения SQL-миграции.
-    if (products.some(p => 'promos' in p)) payload.promos = form.promos
 
     // ID товара (создаём или обновляем)
     let productId: string
     if (editProduct) {
-      await (sb.from('products') as any).update(payload).eq('id', editProduct.id)
+      const { error: upErr } = await (sb.from('products') as any).update(payload).eq('id', editProduct.id)
+      if (upErr) { alert('Ошибка сохранения товара: ' + upErr.message + (upErr.message.includes('price_10') ? '\n\nВыполните в Supabase SQL из файла supabase-wholesale.sql' : '')); return }
       productId = editProduct.id
       // чистим старые цвета и варианты
       await sb.from('product_colors').delete().eq('product_id', productId)
@@ -430,7 +442,7 @@ export default function AdminPage() {
     <div style={{ ...S.page, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
       <div style={{ width: 360, background: 'white', borderRadius: 16, padding: '40px 32px', boxShadow: '0 8px 40px rgba(0,0,0,0.08)' }}>
         <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 300, fontSize: 32, marginBottom: 4, textAlign: 'center' }}>
-          Annabelle Arto
+          POD PLATIEM
         </h1>
         <p style={{ textAlign: 'center', fontSize: 12, opacity: 0.4, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 32 }}>
           Панель управления
@@ -455,7 +467,7 @@ export default function AdminPage() {
       {/* Header */}
       <header style={S.header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Link href="/" style={S.logo}>Annabelle Arto</Link>
+          <Link href="/" style={S.logo}>POD PLATIEM</Link>
           <span style={{ fontSize: 11, opacity: 0.3, letterSpacing: '0.1em', textTransform: 'uppercase' }}>· admin</span>
         </div>
         <Link href="/" style={{ ...S.btn, ...S.btnOutline, fontSize: 12 }}>← На сайт</Link>
@@ -541,6 +553,17 @@ export default function AdminPage() {
                       </div>
                     </div>
 
+                    {(order.order_items || []).length > 0 && (
+                      <div style={{ marginTop: 16 }}>
+                        <p style={S.label}>Позиции</p>
+                        {(order.order_items || []).map((it, i) => (
+                          <p key={i} style={{ fontSize: 13, marginBottom: 4 }}>
+                            {it.product_name} · р. {it.size}{it.color ? ` · ${it.color}` : ''} · <b>{it.qty} шт</b>{it.price ? ` × ${formatPrice(it.price)} = ${formatPrice(it.price * it.qty)}` : ' · цена по запросу'}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
                     {order.notes && (
                       <div style={{ marginTop: 16 }}>
                         <p style={S.label}>Примечание</p>
@@ -580,19 +603,19 @@ export default function AdminPage() {
         {/* ═══════════════ PRODUCTS TAB ═══════════════ */}
         {tab === 'products' && !loading && (() => {
           const q = searchQuery.trim().toLowerCase()
+          const scoped = showOld ? products : products.filter(p => isStoreCat(p.categories))
           const filteredProducts = q
-            ? products.filter(p =>
+            ? scoped.filter(p =>
                 p.name.toLowerCase().includes(q) ||
                 p.slug.toLowerCase().includes(q) ||
-                (p.promos || []).some(k => promoLabel(k).toLowerCase().includes(q)) ||
                 ((p.categories as any)?.name || '').toLowerCase().includes(q)
               )
-            : products
+            : scoped
           return (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <p style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.4 }}>
-                Все товары ({products.length}){q && ` — найдено: ${filteredProducts.length}`}
+                {showOld ? 'Все товары' : 'Трусики и тапки'} ({scoped.length}){q && ` — найдено: ${filteredProducts.length}`}
               </p>
               <button onClick={openAddForm} style={{ ...S.btn, ...S.btnDark }}>+ Добавить товар</button>
             </div>
@@ -643,6 +666,11 @@ export default function AdminPage() {
               )}
             </div>
 
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, opacity: 0.7, marginBottom: 20, cursor: 'pointer' }}>
+              <input type="checkbox" checked={showOld} onChange={e => setShowOld(e.target.checked)} />
+              Показать старый ассортимент (бельё). На сайте он не показывается.
+            </label>
+
             {/* Product form — модалка поверх списка, чтобы не прыгать по странице */}
             {showForm && (
               <div
@@ -668,8 +696,17 @@ export default function AdminPage() {
                     <div>
                       <label style={S.label}>Категория</label>
                       <select style={S.input} value={form.category_id} onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))}>
-                        <option value="">— без категории —</option>
-                        {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        <option value="">— без категории (не на сайте) —</option>
+                        {SECTIONS.map(sec => (
+                          <optgroup key={sec.key} label={sec.label}>
+                            {categories.filter(c => c.section === sec.key).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          </optgroup>
+                        ))}
+                        {showOld && (
+                          <optgroup label="Старый ассортимент (не на сайте)">
+                            {categories.filter(c => !isStoreCat(c)).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          </optgroup>
+                        )}
                       </select>
                     </div>
                   </div>
@@ -677,16 +714,27 @@ export default function AdminPage() {
                     <label style={S.label}>Описание</label>
                     <textarea style={{ ...S.input, minHeight: 80, resize: 'vertical' }} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
                   </div>
-                  <div style={{ ...S.grid2, marginBottom: 16 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 6 }}>
                     <div>
-                      <label style={S.label}>Цена ₸ *</label>
-                      <input style={S.input} type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} required />
+                      <label style={S.label}>Опт от 10 шт, ₸/шт *</label>
+                      <input style={S.input} type="number" min={0} value={form.price_10} onChange={e => setForm(f => ({ ...f, price_10: e.target.value }))} required />
                     </div>
                     <div>
-                      <label style={S.label}>Старая цена ₸</label>
-                      <input style={S.input} type="number" value={form.price_old} onChange={e => setForm(f => ({ ...f, price_old: e.target.value }))} />
+                      <label style={S.label}>Опт от 20 шт, ₸/шт</label>
+                      <input style={S.input} type="number" min={0} value={form.price_20} onChange={e => setForm(f => ({ ...f, price_20: e.target.value }))} />
+                    </div>
+                    <div>
+                      <label style={S.label}>Розница, ₸/шт</label>
+                      <input style={S.input} type="number" min={0} value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="пока не показывается" />
+                    </div>
+                    <div>
+                      <label style={S.label}>Мин. заказ, шт</label>
+                      <input style={S.input} type="number" min={1} value={form.min_qty} onChange={e => setForm(f => ({ ...f, min_qty: e.target.value }))} placeholder={String(DEFAULT_MIN_QTY)} />
                     </div>
                   </div>
+                  <p style={{ fontSize: 11, opacity: 0.5, marginBottom: 16 }}>
+                    Цена ступени действует, когда в заявке набрано столько штук этой модели (все размеры и цвета вместе). Пустая цена «от 20» — цена «от 10» действует и дальше. Пока не пришёл прайс, можно поставить 0: на сайте будет «Цена по запросу».
+                  </p>
                   {/* ── ЦВЕТА ── */}
                   <div style={{ marginBottom: 16 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
@@ -759,22 +807,6 @@ export default function AdminPage() {
                       </label>
                     ))}
                   </div>
-                  <div style={{ marginBottom: 24 }}>
-                    <div style={S.label}>Акции</div>
-                    {products.length > 0 && !products.some(p => 'promos' in p) ? (
-                      <p style={{ fontSize: 12, color: '#991b1b' }}>Чтобы отмечать акции, выполните в Supabase SQL из файла supabase-promos.sql</p>
-                    ) : (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}>
-                        {PROMOS.map(pr => (
-                          <label key={pr.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
-                            <input type="checkbox" checked={form.promos.includes(pr.key)}
-                              onChange={e => setForm(f => ({ ...f, promos: e.target.checked ? [...f.promos, pr.key] : f.promos.filter(k => k !== pr.key) }))} />
-                            {pr.label}
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </div>
                   <div style={{ display: 'flex', gap: 12 }}>
                     <button type="submit" style={{ ...S.btn, ...S.btnDark }}>
                       {editProduct ? 'Сохранить' : 'Создать товар'}
@@ -803,14 +835,19 @@ export default function AdminPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                     <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18 }}>{p.name}</span>
                     {p.is_new && <span style={{ fontSize: 10, background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: 999 }}>Новинка</span>}
-                    {(p.promos || []).map(k => <span key={k} style={{ fontSize: 10, background: '#fce7f3', color: '#9d174d', padding: '2px 8px', borderRadius: 999 }}>{promoLabel(k)}</span>)}
+                    {!isStoreCat(p.categories) && <span style={{ fontSize: 10, background: '#e5e7eb', color: '#374151', padding: '2px 8px', borderRadius: 999 }}>Не на сайте (старый ассортимент)</span>}
                     {!p.in_stock && <span style={{ fontSize: 10, background: '#fee2e2', color: '#991b1b', padding: '2px 8px', borderRadius: 999 }}>Нет в наличии</span>}
                   </div>
                   <span style={{ fontSize: 13, opacity: 0.5 }}>{(p.categories as any)?.name}</span>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18 }}>{formatPrice(p.price)}</p>
-                  {p.price_old && <p style={{ fontSize: 12, opacity: 0.4, textDecoration: 'line-through' }}>{formatPrice(p.price_old)}</p>}
+                  {isStoreCat(p.categories) ? (
+                    productTiers(p).length ? productTiers(p).map(t => (
+                      <p key={t.key} style={{ fontSize: 12 }}><span style={{ opacity: 0.5 }}>{t.label}</span> {formatPrice(t.price)}</p>
+                    )) : <p style={{ fontSize: 12, opacity: 0.5 }}>Цена по запросу</p>
+                  ) : (
+                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18 }}>{formatPrice(p.price)}</p>
+                  )}
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                   <button onClick={() => openEditForm(p)} style={{ ...S.btn, ...S.btnOutline, padding: '6px 14px', fontSize: 12 }}>Изменить</button>

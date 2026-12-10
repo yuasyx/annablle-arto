@@ -20,6 +20,9 @@ export type Product = {
   description: string | null
   price: number
   price_old: number | null
+  price_10?: number | null // опт от 10 шт
+  price_20?: number | null // опт от 20 шт
+  min_qty?: number | null  // минимальный заказ модели
   category_id: string | null
   images: string[]
   in_stock: boolean
@@ -36,6 +39,7 @@ export type Category = {
   name: string
   slug: string
   description: string | null
+  section?: string | null // 'trusiki' | 'tapki'
 }
 
 export type ProductVariant = {
