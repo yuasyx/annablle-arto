@@ -4,14 +4,20 @@
 
 // ─── Разделы сайта ────────────────────────────────────────────────────────
 // key совпадает с колонкой categories.section в Supabase.
-export type SectionKey = 'trusiki' | 'tapki'
+export type SectionKey = 'trusiki' | 'odezhda' | 'tapki'
 
-export const SECTIONS: { key: SectionKey; label: string; href: string; tagline: string }[] = [
-  { key: 'trusiki', label: 'Трусики', href: '/trusiki', tagline: 'женские трусики оптом' },
-  { key: 'tapki', label: 'Тапки', href: '/tapki', tagline: 'домашние тапочки оптом' },
+// hidden: раздел не виден покупателям (товары и категории остаются в админке)
+// inStock: на карточках раздела стоит пометка «В наличии»; без неё о наличии ничего не пишем
+type Section = { key: SectionKey; label: string; href: string; tagline: string; hidden?: boolean; inStock?: boolean }
+export const ALL_SECTIONS: Section[] = [
+  { key: 'trusiki', label: 'Трусики', href: '/trusiki', tagline: 'женские трусики оптом', inStock: true },
+  { key: 'odezhda', label: 'Майки, домашняя одежда', href: '/odezhda', tagline: 'майки, футболки, боди, пижамы оптом' },
+  { key: 'tapki', label: 'Тапки', href: '/tapki', tagline: 'домашние тапочки оптом', hidden: true },
 ]
+export const SECTIONS = ALL_SECTIONS.filter(s => !s.hidden)
 export const SECTION_KEYS = SECTIONS.map(s => s.key)
 export const sectionByKey = (k: string | null | undefined) => SECTIONS.find(s => s.key === k) || null
+export const showInStock = (p: { categories?: unknown }) => !!sectionByKey((p.categories as { section?: string } | undefined)?.section)?.inStock
 
 // ─── Режим продаж ─────────────────────────────────────────────────────────
 // 'wholesale' — только опт (сейчас): розничная цена скрыта, есть минимальный заказ.

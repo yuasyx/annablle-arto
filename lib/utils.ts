@@ -75,6 +75,15 @@ export function splitName(name: string): { title: string; art: string } {
   return m ? { title: m[1], art: m[2] } : { title: name, art: '' }
 }
 
+// Номер артикула без «арт.»: он стоит крупно вверху карточки
+export const artCode = (name: string) => splitName(name).art.replace(/^арт\.?\s*/i, '')
+
+// Название для заявки, корзины и подписей: «Артикул 522, слипы с кружевом»
+export function displayName(name: string): string {
+  const code = artCode(name)
+  return code ? `Артикул ${code}, ${splitName(name).title.toLowerCase()}` : name
+}
+
 // Русская форма множественного числа: 1 цвет, 2 цвета, 5 цветов
 export function plural(n: number, one: string, few: string, many: string): string {
   const d = n % 10, h = n % 100

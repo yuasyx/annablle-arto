@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useCart } from '@/lib/cart'
-import { formatPrice, optimizeImage } from '@/lib/utils'
+import { artCode, displayName, formatPrice, optimizeImage, splitName } from '@/lib/utils'
 import { priceLines } from '@/lib/wholesale'
 import { useT } from '@/lib/i18n/client'
 import ProductPlaceholder from './ProductPlaceholder'
@@ -23,12 +23,13 @@ export default function OrderLines({ onNavigate }: { onNavigate?: () => void }) 
         return (
           <div key={`${l.product.id}-${l.size}-${l.color || ''}`} className="opt-line">
             <Link href={`/product/${l.product.slug}`} onClick={onNavigate} className="opt-line-img">
-              {img ? <img src={optimizeImage(img, { width: 250, quality: 85 })} alt={l.product.name} />
+              {img ? <img src={optimizeImage(img, { width: 250, quality: 85 })} alt={displayName(l.product.name)} />
                 : <ProductPlaceholder section={(l.product.categories as any)?.section} label=" " />}
             </Link>
             <div style={{ minWidth: 0 }}>
-              <h4>{l.product.name}</h4>
+              <h4>{artCode(l.product.name) ? `${t('Артикул')} ${artCode(l.product.name)}` : l.product.name}</h4>
               <p className="opt-line-meta">
+                {artCode(l.product.name) && `${splitName(l.product.name).title} · `}
                 {l.size === ONE_SIZE ? t('Размер по запросу') : t('р. {s}', { s: l.size })}{l.color ? ` · ${l.color}` : ''}
                 {l.unit > 0 && <> · {formatPrice(l.unit)}/{t('шт')}</>}
               </p>

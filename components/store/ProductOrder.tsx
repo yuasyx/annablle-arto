@@ -2,10 +2,10 @@
 import { ReactNode, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { Product } from '@/lib/supabase'
-import { defaultColorIndex, formatPrice, optimizeImage, splitName } from '@/lib/utils'
+import { artCode, defaultColorIndex, displayName, formatPrice, optimizeImage, splitName } from '@/lib/utils'
 import { useCart } from '@/lib/cart'
 import { useT } from '@/lib/i18n/client'
-import { minQty, productTiers, unitPrice, SALES_MODE, ONE_SIZE } from '@/lib/wholesale'
+import { showInStock, minQty, productTiers, unitPrice, SALES_MODE, ONE_SIZE } from '@/lib/wholesale'
 import ProductPlaceholder from './ProductPlaceholder'
 import ZoomPhoto from './ZoomPhoto'
 
@@ -41,7 +41,8 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
   const qty = picks[key] || {}
   const min = minQty(p)
   const tiers = productTiers(p)
-  const { title, art } = splitName(p.name)
+  const { title } = splitName(p.name)
+  const code = artCode(p.name)
   const images = color?.images?.length ? color.images : p.images || []
   const step = (d: number) => setActiveImg((activeImg + d + images.length) % images.length)
 
@@ -89,7 +90,7 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
         <div className="pdp-main">
           {images[activeImg]
             ? <ZoomPhoto key={images[activeImg]} onSwipe={step}>
-                <Image src={optimizeImage(images[activeImg], { width: 1600, quality: 90 })} alt={color ? `${p.name}, ${color.name}` : p.name} fill priority sizes="(max-width:900px) 100vw, 640px" />
+                <Image src={optimizeImage(images[activeImg], { width: 1600, quality: 90 })} alt={color ? `${displayName(p.name)}, ${color.name}` : displayName(p.name)} fill priority sizes="(max-width:900px) 100vw, 640px" />
               </ZoomPhoto>
             : <ProductPlaceholder section={p.categories?.section} label={t('Фото скоро')} />}
           {images.length > 1 && (
@@ -111,8 +112,9 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
       </div>
 
       <div className="pdp-info">
-        <Title>{title}</Title>
-        {art && <div className="pdp-art">{art}</div>}
+        <Title>{code ? `${t('Артикул')} ${code}` : title}</Title>
+        {(code || color) && <div className="pdp-art">{[code && title, color?.name].filter(Boolean).join(' · ')}</div>}
+        {showInStock(p) && <div className="pdp-stock">{t('В наличии')}</div>}
 
         <div className="pdp-price">
           {tiers.length === 0 ? t('Цена по запросу') : (

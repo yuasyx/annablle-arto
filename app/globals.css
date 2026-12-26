@@ -115,7 +115,8 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 /* белый фон фото сливается с серой плиткой; низ фото не обрезаем: там знак POD PLATIEM */
 .card-img img,.pdp-main img,.thumb img,.opt-line-img img{object-fit:cover;object-position:center bottom;mix-blend-mode:multiply;}
 .card-tag{position:absolute;top:12px;left:12px;background:#fff;color:#1d1b19;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;}
-.card h3{margin-top:16px;padding:0 8px;font-size:12px;font-weight:600;letter-spacing:.13em;line-height:1.5;text-transform:uppercase;overflow-wrap:break-word;}
+.card h3{margin-top:16px;padding:0 8px;font-size:clamp(14px,1.5vw,18px);font-weight:600;letter-spacing:.06em;line-height:1.35;text-transform:uppercase;overflow-wrap:break-word;}
+.card-kind{padding:0 8px;margin-top:3px;font-size:13px;line-height:1.45;}
 .card-price{padding:0 8px;margin-top:3px;font-size:12px;letter-spacing:.03em;color:var(--ink-soft);}
 .card-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:8px;padding:0 6px;}
 .card-colors{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
@@ -170,8 +171,9 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 .thumbs{display:flex;gap:5px;margin-top:5px;}
 .thumb{position:relative;width:72px;aspect-ratio:3/4;background:var(--tile);overflow:hidden;isolation:isolate;border:none;border-bottom:2px solid transparent;cursor:pointer;padding:0;}
 .thumb.active{border-color:var(--ink);}
-.pdp-info h1,.pdp-info h2{font-size:20px;font-weight:500;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;overflow-wrap:break-word;}
-.pdp-art{color:var(--ink-soft);font-size:13px;margin-top:2px;}
+.pdp-info h1,.pdp-info h2{font-size:26px;font-weight:600;letter-spacing:.06em;line-height:1.4;text-transform:uppercase;overflow-wrap:break-word;}
+.pdp-art{font-size:15px;margin-top:4px;}
+.pdp-stock{display:inline-block;margin-top:10px;padding:3px 9px;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);}
 .pdp-price{margin-top:16px;font-size:20px;}
 .pdp-price small{font-size:13px;color:var(--ink-soft);}
 .opt-tiers{display:grid;gap:4px;}
@@ -219,7 +221,7 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 .panel-foot .total b{font-size:18px;font-weight:600;}
 .panel .pdp{gap:32px;grid-template-columns:1.25fr 1fr;}
 .panel .thumb{width:64px;}
-.panel .pdp-info h2{font-size:17px;}
+.panel .pdp-info h2{font-size:22px;}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
 

@@ -15,13 +15,13 @@ const THEME_SCRIPT = `try{if(localStorage.getItem('theme')==='dark'&&location.pa
 export const metadata: Metadata = {
   metadataBase: new URL('https://podplatiem.com'),
   verification: { google: 'iAobtB07L6xt5GasPfduNv2v7LqHG63L9VExtgGlH8I' },
-  title: 'POD PLATIEM — трусики и тапки оптом в Казахстане',
-  description: 'Оптовые продажи женских трусиков и домашних тапочек от 10 штук. Цены от 10 и от 20 штук, доставка по Казахстану, в Кыргызстан и Узбекистан.',
+  title: 'POD PLATIEM — трусики и домашняя одежда оптом в Казахстане',
+  description: 'Оптовые продажи женских трусиков, маек и домашней одежды от 10 штук. Цены от 10 и от 20 штук, доставка по Казахстану, в Кыргызстан и Узбекистан.',
   // Фото товаров не должны попадать в поиск по картинкам (страницы индексируются как обычно)
   robots: { index: true, follow: true, noimageindex: true },
   openGraph: {
-    title: 'POD PLATIEM — трусики и тапки оптом',
-    description: 'Оптовые продажи женских трусиков и домашних тапочек от 10 штук. Доставка по Казахстану, в Кыргызстан и Узбекистан.',
+    title: 'POD PLATIEM — трусики и домашняя одежда оптом',
+    description: 'Оптовые продажи женских трусиков, маек и домашней одежды от 10 штук. Доставка по Казахстану, в Кыргызстан и Узбекистан.',
     url: 'https://podplatiem.com',
     siteName: 'POD PLATIEM',
     locale: 'ru_RU',

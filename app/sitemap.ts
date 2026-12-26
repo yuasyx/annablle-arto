@@ -1,19 +1,20 @@
 import type { MetadataRoute } from 'next'
 import { loadProducts } from '@/lib/storefront'
+import { SECTIONS } from '@/lib/wholesale'
 
 const BASE = 'https://podplatiem.com'
 
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPages = ['', '/trusiki', '/tapki', '/contacts', '/delivery', '/offer', '/privacy', '/returns']
+  const staticPages = ['', ...SECTIONS.map(s => s.href), '/contacts', '/delivery', '/offer', '/privacy', '/returns']
   const now = new Date()
 
   const staticEntries: MetadataRoute.Sitemap = staticPages.map((p) => ({
     url: BASE + p,
     lastModified: now,
     changeFrequency: 'weekly',
-    priority: p === '' ? 1 : p === '/trusiki' || p === '/tapki' ? 0.9 : 0.5,
+    priority: p === '' ? 1 : SECTIONS.some(s => s.href === p) ? 0.9 : 0.5,
   }))
 
   let productEntries: MetadataRoute.Sitemap = []

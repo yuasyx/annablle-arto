@@ -8,13 +8,12 @@ import WholesaleTerms from './WholesaleTerms'
 import { SectionArt } from './SectionArt'
 
 // Главная: два раздела, первые модели, условия опта.
-export default function WholesaleHome({ trusiki, tapki }: { trusiki: Product[]; tapki: Product[] }) {
+export default function WholesaleHome({ products: bySection }: { products: Record<string, Product[]> }) {
   const t = useT()
-  const bySection: Record<string, Product[]> = { trusiki, tapki }
   return (
     <>
       <div className="page-head">
-        <h1>{t('Трусики и тапки')} {t('оптом')}</h1>
+        <h1>{t('Трусики, майки и домашняя одежда')} {t('оптом')}</h1>
         <p>{t('Выберите раздел, соберите заявку, менеджер свяжется с вами в WhatsApp.')}</p>
       </div>
       <div className="wrap doors">
@@ -27,7 +26,7 @@ export default function WholesaleHome({ trusiki, tapki }: { trusiki: Product[]; 
         ))}
       </div>
 
-      {SECTIONS.filter(s => bySection[s.key].length > 0).map(s => (
+      {SECTIONS.filter(s => bySection[s.key]?.length > 0).map(s => (
         <section key={s.key} className="wrap block">
           <div className="block-head"><p>{t('Каталог')}</p><h2>{t(s.label)}</h2></div>
           <OptProductGrid products={bySection[s.key]} sectionLabel={s.label} />
@@ -40,7 +39,7 @@ export default function WholesaleHome({ trusiki, tapki }: { trusiki: Product[]; 
       <section className="wrap block opt-cta-band">
         <div className="block-head" style={{ marginBottom: 10 }}><h2>{t('Нужен прайс или образцы?')}</h2></div>
         <p>{t('Напишите менеджеру: пришлём актуальный прайс, наличие по размерам и условия доставки.')}</p>
-        <a href={whatsappLink(t('Здравствуйте! Интересует опт: трусики / тапки. Пришлите, пожалуйста, прайс.'))} target="_blank" rel="noopener noreferrer" className="opt-wa-btn">
+        <a href={whatsappLink(t('Здравствуйте! Интересует опт: трусики / майки, домашняя одежда. Пришлите, пожалуйста, прайс.'))} target="_blank" rel="noopener noreferrer" className="opt-wa-btn">
           {t('Написать в WhatsApp')}
         </a>
       </section>

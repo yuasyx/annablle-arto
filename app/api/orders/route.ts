@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { priceLines, SECTION_KEYS } from '@/lib/wholesale'
+import { displayName } from '@/lib/utils'
 
 // Оптовая заявка. Цены и минимальный заказ пересчитываются здесь по данным из базы,
 // а не берутся из браузера.
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
       priced.lines.map(l => ({
         order_id: order.id,
         product_id: (l.product as any).id,
-        product_name: (l.product as any).name,
+        product_name: displayName((l.product as any).name),
         size: l.size,
         color: l.color,
         qty: l.qty,

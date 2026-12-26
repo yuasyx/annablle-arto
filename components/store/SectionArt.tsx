@@ -23,6 +23,17 @@ export function SlipperArt({ className = '' }: { className?: string }) {
   )
 }
 
+export function TankArt({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M88 12c0 18-4 30-16 42 4 30 2 62-4 94h104c-6-32-8-64-4-94-12-12-16-24-16-42h-12c0 22-8 34-20 34s-20-12-20-34z" />
+      <path d="M69 138h102" strokeDasharray="2 6" opacity=".7" />
+      <path d="M120 58v66" opacity=".35" />
+    </svg>
+  )
+}
+
 export function SectionArt({ section, className }: { section: string; className?: string }) {
+  if (section === 'odezhda') return <TankArt className={className} />
   return section === 'tapki' ? <SlipperArt className={className} /> : <PantiesArt className={className} />
 }

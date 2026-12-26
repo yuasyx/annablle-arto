@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@supabase/supabase-js'
-import { SECTIONS, DEFAULT_MIN_QTY, productTiers } from '@/lib/wholesale'
+import { ALL_SECTIONS, DEFAULT_MIN_QTY, productTiers } from '@/lib/wholesale'
 
 let _sb: ReturnType<typeof createClient> | null = null
 function getSupabaseClient() {
@@ -57,7 +57,7 @@ type Order = {
 
 type Category = { id: string; name: string; slug: string; section?: string | null }
 
-const SECTION_KEYS = SECTIONS.map(s => s.key) as string[]
+const SECTION_KEYS = ALL_SECTIONS.map(s => s.key) as string[]
 const isStoreCat = (c?: { section?: string | null } | null) => !!c?.section && SECTION_KEYS.includes(c.section)
 
 const STATUS_LABELS: Record<string, string> = {
@@ -589,7 +589,7 @@ export default function AdminPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <p style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.4 }}>
-                {showOld ? 'Все товары' : 'Трусики и тапки'} ({scoped.length}){q && ` — найдено: ${filteredProducts.length}`}
+                {showOld ? 'Все товары' : 'Товары магазина'} ({scoped.length}){q && ` — найдено: ${filteredProducts.length}`}
               </p>
               <button onClick={openAddForm} style={{ ...S.btn, ...S.btnDark }}>+ Добавить товар</button>
             </div>
@@ -671,7 +671,7 @@ export default function AdminPage() {
                       <label style={S.label}>Категория</label>
                       <select style={S.input} value={form.category_id} onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))}>
                         <option value="">— без категории (не на сайте) —</option>
-                        {SECTIONS.map(sec => (
+                        {ALL_SECTIONS.map(sec => (
                           <optgroup key={sec.key} label={sec.label}>
                             {categories.filter(c => c.section === sec.key).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                           </optgroup>

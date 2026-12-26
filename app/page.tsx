@@ -3,16 +3,15 @@ import Header from '@/components/store/Header'
 import Footer from '@/components/store/Footer'
 import WholesaleHome from '@/components/store/WholesaleHome'
 import { loadProducts } from '@/lib/storefront'
+import { SECTIONS } from '@/lib/wholesale'
 
 export default async function HomePage() {
-  const [trusiki, tapki] = await Promise.all([
-    loadProducts({ section: 'trusiki', limit: 6 }),
-    loadProducts({ section: 'tapki', limit: 6 }),
-  ])
+  const lists = await Promise.all(SECTIONS.map(s => loadProducts({ section: s.key, limit: 6 })))
+  const products = Object.fromEntries(SECTIONS.map((s, i) => [s.key, lists[i]]))
   return (
     <main>
       <Header />
-      <WholesaleHome trusiki={trusiki} tapki={tapki} />
+      <WholesaleHome products={products} />
       <Footer />
     </main>
   )

@@ -7,7 +7,7 @@ import OrderLines from '@/components/store/OrderLines'
 import { ONE_SIZE } from '@/lib/wholesale'
 import { useCart } from '@/lib/cart'
 import { useT } from '@/lib/i18n/client'
-import { formatPrice, KZ_CITIES } from '@/lib/utils'
+import { displayName, formatPrice, KZ_CITIES } from '@/lib/utils'
 import { priceLines, whatsappLink, SECTIONS } from '@/lib/wholesale'
 
 const COUNTRIES = ['Казахстан', 'Кыргызстан', 'Узбекистан']
@@ -45,7 +45,7 @@ export default function CheckoutPage() {
 
   function messageText(number: number | string) {
     const rows = lines.map(l =>
-      `• ${l.product.name}, ${l.size === ONE_SIZE ? 'размер уточнить' : 'р. ' + l.size}${l.color ? ', ' + l.color : ''}: ${l.qty} шт${l.unit ? ` × ${formatPrice(l.unit)}` : ''}`)
+      `• ${displayName(l.product.name)}, ${l.size === ONE_SIZE ? 'размер уточнить' : 'р. ' + l.size}${l.color ? ', ' + l.color : ''}: ${l.qty} шт${l.unit ? ` × ${formatPrice(l.unit)}` : ''}`)
     return [
       `Здравствуйте! Оптовая заявка №${number} с сайта podplatiem.com`,
       ...rows,

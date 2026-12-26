@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Product } from '@/lib/supabase'
 import { useT } from '@/lib/i18n/client'
+import { displayName } from '@/lib/utils'
 import { sectionByKey } from '@/lib/wholesale'
 import ProductDescription from './ProductDescription'
 import ProductOrder from './ProductOrder'
@@ -20,7 +21,7 @@ export default function OptProductDetail({ product: p, related }: { product: Pro
         <div className="crumbs" style={{ marginBottom: 20 }}>
           <Link href="/">{t('Главная')}</Link>
           {info && <> / <Link href={info.href}>{t(info.label)}</Link></>}
-          {' '}/ {p.name}
+          {' '}/ {displayName(p.name)}
         </div>
         <ProductOrder product={p} asPage onAdded={() => setCartOpen(true)}>
           {p.description && <ProductDescription text={p.description} />}

@@ -9,10 +9,11 @@ import { getT } from '@/lib/i18n/server'
 
 const INTRO: Record<SectionKey, string> = {
   trusiki: 'Оптовая коллекция для магазинов и селлеров. Выберите модель и цвет, укажите количество, и менеджер посчитает заказ.',
+  odezhda: 'Майки, футболки, боди, водолазки, леггинсы и домашние комплекты. Выберите модель, цвет и количество, менеджер подтвердит наличие, цену и срок.',
   tapki: 'Домашние тапочки для магазинов и селлеров. Выберите модель и цвет, укажите количество, и менеджер посчитает заказ.',
 }
 
-// Страница раздела: /trusiki или /tapki. ?cat=<slug> — подкатегория раздела.
+// Страница раздела: /trusiki или /odezhda. ?cat=<slug> — подкатегория раздела.
 export default async function SectionPage({ section, cat }: { section: SectionKey; cat?: string }) {
   const t = getT()
   const info = sectionByKey(section)!

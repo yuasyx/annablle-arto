@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Product } from '@/lib/supabase'
-import { defaultColorIndex, formatPrice, optimizeImage, plural, splitName } from '@/lib/utils'
-import { fromPrice, whatsappLink } from '@/lib/wholesale'
+import { artCode, defaultColorIndex, displayName, formatPrice, optimizeImage, plural, splitName } from '@/lib/utils'
+import { ALL_SECTIONS, fromPrice, showInStock, whatsappLink } from '@/lib/wholesale'
 import { useT } from '@/lib/i18n/client'
 import ProductPlaceholder from './ProductPlaceholder'
 import OrderPanel from './OrderPanel'
@@ -23,7 +23,8 @@ function OptCard({ product: p, preferColor, onOpen }: { product: Product; prefer
 
   const color = colors[idx]
   const img = color?.images?.[0] || p.images?.[0]
-  const { title, art } = splitName(p.name)
+  const { title } = splitName(p.name)
+  const code = artCode(p.name)
   const price = fromPrice(p)
 
   return (
@@ -36,14 +37,17 @@ function OptCard({ product: p, preferColor, onOpen }: { product: Product; prefer
         }}>
         <div className="card-img">
           {img
-            ? <Image src={optimizeImage(img, { width: 800, quality: 90 })} alt={color ? `${p.name}, ${color.name}` : p.name} fill sizes="(max-width:900px) 50vw, 400px" />
+            ? <Image src={optimizeImage(img, { width: 800, quality: 90 })} alt={color ? `${displayName(p.name)}, ${color.name}` : displayName(p.name)} fill sizes="(max-width:900px) 50vw, 400px" />
             : <ProductPlaceholder section={p.categories?.section} label={t('Фото скоро')} />}
-          {p.is_new ? <span className="card-tag">{t('Новинка')}</span> : p.is_featured && <span className="card-tag">{t('Хит')}</span>}
+          {p.is_new ? <span className="card-tag">{t('Новинка')}</span> : p.is_featured ? <span className="card-tag">{t('Хит')}</span>
+            : showInStock(p) && <span className="card-tag">{t('В наличии')}</span>}
         </div>
-        <h3>{title}{color && ` · ${color.name}`}</h3>
+        {/* Сначала артикул, под ним вид изделия и цвет на фото */}
+        <h3>{code ? `${t('Артикул')} ${code}` : title}</h3>
+        {(code || color) && <p className="card-kind">{[code && title, color?.name].filter(Boolean).join(' · ')}</p>}
       </Link>
       <div className="card-price">
-        {art && `${art} · `}{price > 0 ? t('опт от {p} / шт', { p: formatPrice(price) }) : t('цена по запросу')}
+        {price > 0 ? t('опт от {p} / шт', { p: formatPrice(price) }) : t('цена по запросу')}
       </div>
       {colors.length > 0 && (
         <>
@@ -86,7 +90,7 @@ export default function OptProductGrid({ products, sectionLabel, preferColor }: 
     return (
       <div className="opt-empty">
         <div className="opt-empty-grid" aria-hidden="true">
-          {[0, 1, 2].map(i => <div key={i} className="opt-empty-card"><ProductPlaceholder section={sectionLabel === 'Тапки' ? 'tapki' : 'trusiki'} label={t('Фото скоро')} /></div>)}
+          {[0, 1, 2].map(i => <div key={i} className="opt-empty-card"><ProductPlaceholder section={ALL_SECTIONS.find(s => s.label === sectionLabel)?.key} label={t('Фото скоро')} /></div>)}
         </div>
         <h3>{t('Ассортимент скоро появится на сайте')}</h3>
         <p>{t('Мы готовим фото и прайс. Уже сейчас можно получить актуальный оптовый прайс у менеджера.')}</p>
