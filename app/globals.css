@@ -156,6 +156,26 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 /* ── Товар: страница и выезжающая панель ── */
 .pdp{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start;}
 .pdp-main{position:relative;aspect-ratio:3/4;background:var(--tile);overflow:hidden;isolation:isolate;}
+.pdp-zoom{position:absolute;inset:0;border:none;background:none;padding:0;cursor:zoom-in;}
+.pdp-zoom:focus-visible{outline-offset:-4px;}
+.pdp-zoom-label{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 14px;border-radius:18px;background:#fff;color:#1d1b19;font-size:12.5px;font-weight:500;}
+.pdp-zoom:hover .pdp-zoom-label{background:var(--accent);color:var(--accent-ink);}
+.pdp-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.88);color:#1d1b19;font-size:24px;line-height:1;padding-bottom:4px;cursor:pointer;}
+.pdp-arrow:hover{background:#fff;}
+.pdp-arrow.prev{left:10px;}
+.pdp-arrow.next{right:10px;}
+.viewer{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;outline:none;animation:fadein .2s ease;}
+.viewer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;}
+.viewer-hint{font-size:13px;color:var(--ink-soft);}
+.viewer-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in;}
+.viewer-stage.zoomed{cursor:grab;}
+.viewer-stage.zoomed:active{cursor:grabbing;}
+.viewer-stage img{max-width:100%;max-height:100%;transition:transform .25s ease;will-change:transform;}
+.viewer-bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));}
+.viewer-bar span{min-width:48px;text-align:center;font-size:13px;}
+.viewer-bar button{width:46px;height:46px;border:1px solid var(--line);border-radius:50%;background:none;font-size:22px;line-height:1;cursor:pointer;}
+.viewer-bar button:hover:not(:disabled){border-color:var(--ink);}
+.viewer-bar button:disabled{opacity:.35;cursor:default;}
 .thumbs{display:flex;gap:5px;margin-top:5px;}
 .thumb{position:relative;width:72px;aspect-ratio:3/4;background:var(--tile);overflow:hidden;isolation:isolate;border:none;border-bottom:2px solid transparent;cursor:pointer;padding:0;}
 .thumb.active{border-color:var(--ink);}
@@ -197,7 +217,7 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 .pdp-desc-meta .meta-key{color:var(--ink-soft);min-width:80px;}
 
 .shade{position:fixed;inset:0;z-index:90;background:var(--shade);animation:fadein .25s ease;}
-.panel{position:fixed;top:0;right:0;bottom:0;z-index:91;background:var(--cream);display:flex;flex-direction:column;width:min(680px,100vw);animation:slidein .35s cubic-bezier(.2,.7,.2,1);}
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:91;background:var(--cream);display:flex;flex-direction:column;width:min(980px,94vw);animation:slidein .35s cubic-bezier(.2,.7,.2,1);}
 .panel.cart{width:min(480px,100vw);}
 .panel-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);}
 .panel-close{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;font-size:18px;line-height:1;}
@@ -206,8 +226,8 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 .panel-foot{padding:18px 20px;border-top:1px solid var(--line);display:grid;gap:10px;}
 .panel-foot .total{display:flex;justify-content:space-between;align-items:baseline;}
 .panel-foot .total b{font-size:18px;font-weight:600;}
-.panel .pdp{gap:24px;grid-template-columns:1fr 1fr;}
-.panel .thumb{width:52px;}
+.panel .pdp{gap:32px;grid-template-columns:1.25fr 1fr;}
+.panel .thumb{width:64px;}
 .panel .pdp-info h2{font-size:17px;}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
@@ -279,8 +299,7 @@ footer{margin-top:110px;background:var(--strip);padding:56px 0 28px;}
   .steps li{padding-left:0;}
   .panel-body{padding:16px;}
   .panel .pdp{grid-template-columns:1fr;gap:18px;}
-  .panel .pdp-main{aspect-ratio:1;}
-  .panel .pdp-main img{object-fit:contain;}
+  .panel{width:100vw;}
   .opt-line{grid-template-columns:64px 1fr auto;gap:12px;}
 }
 @media (prefers-reduced-motion:reduce){

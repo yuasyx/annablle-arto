@@ -76,7 +76,8 @@ export default function OptProductGrid({ products, sectionLabel, preferColor }: 
   const isOpen = !!picked
   useEffect(() => {
     if (!isOpen) return
-    const onPop = () => setPicked(null)
+    // Открыт просмотр фото: «назад» закрывает его, а не панель
+    const onPop = () => { if (!document.querySelector('.viewer')) setPicked(null) }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [isOpen])
