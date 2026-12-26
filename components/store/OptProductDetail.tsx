@@ -134,7 +134,7 @@ export default function OptProductDetail({ product: p, colors, related }: { prod
               <span>{t('Количество по размерам')}</span>
               <button type="button" onClick={fillMin} className="opt-link-btn">{t('Заполнить минимум ({n} шт)', { n: min })}</button>
             </div>
-            <div className="opt-qty-grid">
+            <div className="opt-qty-grid" style={sizes[0] === ONE_SIZE ? { gridTemplateColumns: '1fr' } : undefined}>
               {sizes.map(s => (
                 <div key={s} className={`opt-qty-row ${qty[s] ? 'on' : ''}`}>
                   <span className="opt-qty-size">{s === ONE_SIZE ? t('Размер по запросу') : s}</span>
