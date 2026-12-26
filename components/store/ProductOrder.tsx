@@ -1,5 +1,5 @@
 'use client'
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
+import { ReactNode, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { Product } from '@/lib/supabase'
 import { defaultColorIndex, formatPrice, optimizeImage, splitName } from '@/lib/utils'
@@ -7,7 +7,7 @@ import { useCart } from '@/lib/cart'
 import { useT } from '@/lib/i18n/client'
 import { minQty, productTiers, unitPrice, SALES_MODE, ONE_SIZE } from '@/lib/wholesale'
 import ProductPlaceholder from './ProductPlaceholder'
-import PhotoViewer from './PhotoViewer'
+import ZoomPhoto from './ZoomPhoto'
 
 const LETTERS = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL', '5XL']
 function sortSizes(arr: string[]) {
@@ -35,20 +35,6 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
   const [activeImg, setActiveImg] = useState(0)
   const [picks, setPicks] = useState<Record<string, Record<string, number>>>({})
   const [error, setError] = useState('')
-  const [zoom, setZoom] = useState(false)
-
-  // Кнопка «назад» закрывает только просмотр фото, панель под ним остаётся
-  function openZoom() {
-    window.history.pushState(null, '', window.location.href)
-    setZoom(true)
-  }
-  const closeZoom = useCallback(() => window.history.back(), [])
-  useEffect(() => {
-    if (!zoom) return
-    const onPop = () => setZoom(false)
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [zoom])
 
   const color = colors[colorIdx] || null
   const key = color?.name || ''
@@ -57,6 +43,7 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
   const tiers = productTiers(p)
   const { title, art } = splitName(p.name)
   const images = color?.images?.length ? color.images : p.images || []
+  const step = (d: number) => setActiveImg((activeImg + d + images.length) % images.length)
 
   const sizes = useMemo(() => {
     const vs = (p.product_variants || []).filter(v => !color || !v.color || v.color === color.name)
@@ -101,18 +88,17 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
       <div className="pdp-gallery">
         <div className="pdp-main">
           {images[activeImg]
-            ? <button type="button" className="pdp-zoom" onClick={openZoom} aria-label={t('Приблизить фото')}><Image src={optimizeImage(images[activeImg], { width: asPage ? 1600 : 800, quality: 90 })} alt={color ? `${p.name}, ${color.name}` : p.name} fill priority sizes="(max-width:900px) 100vw, 640px" />
-                <span className="pdp-zoom-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6" /></svg>{t('Приблизить')}</span>
-              </button>
+            ? <ZoomPhoto key={images[activeImg]} onSwipe={step}>
+                <Image src={optimizeImage(images[activeImg], { width: 1600, quality: 90 })} alt={color ? `${p.name}, ${color.name}` : p.name} fill priority sizes="(max-width:900px) 100vw, 640px" />
+              </ZoomPhoto>
             : <ProductPlaceholder section={p.categories?.section} label={t('Фото скоро')} />}
           {images.length > 1 && (
             <>
-              <button type="button" className="pdp-arrow prev" onClick={() => setActiveImg((activeImg + images.length - 1) % images.length)} aria-label={t('Предыдущее фото')}>‹</button>
-              <button type="button" className="pdp-arrow next" onClick={() => setActiveImg((activeImg + 1) % images.length)} aria-label={t('Следующее фото')}>›</button>
+              <button type="button" className="pdp-arrow prev" onClick={() => step(-1)} aria-label={t('Предыдущее фото')}>‹</button>
+              <button type="button" className="pdp-arrow next" onClick={() => step(1)} aria-label={t('Следующее фото')}>›</button>
             </>
           )}
         </div>
-        {zoom && images[activeImg] && <PhotoViewer images={images} index={activeImg} alt={color ? `${p.name}, ${color.name}` : p.name} onIndex={setActiveImg} onClose={closeZoom} />}
         {images.length > 1 && (
           <div className="thumbs">
             {images.slice(0, 5).map((img, i) => (
