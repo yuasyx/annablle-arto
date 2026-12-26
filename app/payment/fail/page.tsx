@@ -18,9 +18,9 @@ export default function PaymentFailPage({ searchParams }: { searchParams: SP }) 
       <Header />
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '100px 24px', textAlign: 'center' }}>
         <div style={{ width: 72, height: 72, borderRadius: 999, background: 'var(--line)', display: 'grid', placeItems: 'center', margin: '0 auto 24px', fontSize: 30, color: 'var(--ink)' }}>✕</div>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontWeight: 300, fontSize: 40, lineHeight: 1.1, marginBottom: 16 }}>
+        <h1 style={{ fontWeight: 500, fontSize: 28, lineHeight: 1.1, marginBottom: 16 }}>
           {lang === 'ru'
-            ? <>Оплата <em style={{ fontStyle: 'italic', color: 'var(--rose-deep)' }}>не завершена</em></>
+            ? <>Оплата <em style={{ color: 'var(--rose-deep)' }}>не завершена</em></>
             : t('Оплата не завершена')}
         </h1>
         <p style={{ color: 'var(--ink-soft)', fontSize: 14, lineHeight: 1.6, marginBottom: 32 }}>
@@ -29,10 +29,10 @@ export default function PaymentFailPage({ searchParams }: { searchParams: SP }) 
             : <>{invId ? t('Платёж по заказу №{n} не был завершён или был отменён.', { n: invId }) : t('Платёж не был завершён или был отменён.')} {t('Ваш заказ сохранён — вы можете повторить оплату из корзины или связаться с нами.')}</>}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/cart" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '16px 32px', borderRadius: 999, background: 'var(--ink)', color: 'var(--cream)', textDecoration: 'none', fontSize: 13, letterSpacing: '0.04em' }}>
+          <Link href="/cart" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '16px 32px', borderRadius: 2, background: 'var(--ink)', color: 'var(--cream)', textDecoration: 'none', fontSize: 13, letterSpacing: '0.04em' }}>
             {t('Вернуться в корзину')}
           </Link>
-          <Link href="/contacts" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '16px 32px', borderRadius: 999, background: 'transparent', color: 'var(--ink)', textDecoration: 'none', fontSize: 13, letterSpacing: '0.04em', border: '1px solid var(--line)' }}>
+          <Link href="/contacts" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '16px 32px', borderRadius: 2, background: 'transparent', color: 'var(--ink)', textDecoration: 'none', fontSize: 13, letterSpacing: '0.04em', border: '1px solid var(--line)' }}>
             {t('Связаться с нами')}
           </Link>
         </div>

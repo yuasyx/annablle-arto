@@ -4,7 +4,7 @@
 import { supabase, Product, Category } from './supabase'
 import { SECTION_KEYS, SectionKey } from './wholesale'
 
-export const PRODUCT_SELECT = '*, categories(*), product_variants(*)'
+export const PRODUCT_SELECT = '*, categories(*), product_variants(*), product_colors(*)'
 
 export async function loadStoreCategories(): Promise<Category[]> {
   const { data } = await supabase
@@ -29,7 +29,8 @@ export async function loadProducts(opts: { section?: SectionKey; categoryId?: st
     .in('category_id', ids)
     .eq('in_stock', true)
     .eq('is_hidden', false)
-    .order('name', { ascending: true }) as any
+    .order('name', { ascending: true })
+    .order('sort_order', { referencedTable: 'product_colors', ascending: true }) as any
   if (opts.limit) q = q.limit(opts.limit)
   const { data } = await q
   return (data || []) as Product[]

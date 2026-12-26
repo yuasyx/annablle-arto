@@ -32,6 +32,7 @@ export type Product = {
   created_at: string
   categories?: Category
   product_variants?: ProductVariant[]
+  product_colors?: ProductColor[]
 }
 
 export type Category = {
@@ -40,6 +41,14 @@ export type Category = {
   slug: string
   description: string | null
   section?: string | null // 'trusiki' | 'tapki'
+}
+
+export type ProductColor = {
+  id: string
+  name: string
+  hex: string
+  images: string[]
+  sort_order: number
 }
 
 export type ProductVariant = {

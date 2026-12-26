@@ -12,14 +12,14 @@ import { priceLines, whatsappLink, SECTIONS } from '@/lib/wholesale'
 
 const COUNTRIES = ['Казахстан', 'Кыргызстан', 'Узбекистан']
 
-const labelStyle: React.CSSProperties = { fontSize: 11, color: 'var(--ink-soft)', display: 'block', marginBottom: 6 }
+const labelStyle: React.CSSProperties = { fontSize: 13, color: 'var(--ink-soft)', display: 'block', marginBottom: 6 }
 const inputStyle: React.CSSProperties = {
-  width: '100%', border: '1px solid var(--line)', borderRadius: 10, padding: '12px 14px', fontSize: 14,
+  width: '100%', border: '1px solid var(--line)', borderRadius: 2, padding: '12px 14px', fontSize: 16,
   fontFamily: 'inherit', color: 'var(--ink)', background: 'var(--cream)', outline: 'none',
 }
 const legendStyle: React.CSSProperties = {
-  fontFamily: 'JetBrains Mono, monospace', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase',
-  color: 'var(--ink)', opacity: 0.6, marginBottom: 16, display: 'block',
+  fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase',
+  color: 'var(--ink)', marginBottom: 16, display: 'block',
 }
 
 type Done = { number: number | string; text: string }
@@ -124,8 +124,8 @@ export default function CheckoutPage() {
         <div className="crumbs" style={{ marginBottom: 18 }}>
           <Link href="/">{t('Главная')}</Link> / {t('Оптовая заявка')}
         </div>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, serif', fontWeight: 300, fontSize: 'clamp(32px, 4vw, 48px)', lineHeight: 1.05, marginBottom: 12 }}>
-          {t('Оптовая')} <em style={{ fontStyle: 'italic', color: 'var(--rose-deep)' }}>{t('заявка')}</em>
+        <h1 style={{ fontWeight: 500, fontSize: 'clamp(22px, 3vw, 30px)', letterSpacing: '0.06em', lineHeight: 1.05, marginBottom: 12 }}>
+          {t('Оптовая')} <em style={{ color: 'var(--rose-deep)' }}>{t('заявка')}</em>
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 32, maxWidth: 640 }}>
           {t('Оплата на сайте не нужна. После отправки менеджер свяжется с вами, подтвердит наличие, сумму и доставку и выставит счёт.')}
@@ -179,8 +179,8 @@ export default function CheckoutPage() {
             </div>
 
             <div>
-              <div style={{ background: 'rgba(255,247,243,0.6)', border: '1px solid var(--line)', borderRadius: 16, padding: 24, position: 'sticky', top: 24 }}>
-                <h2 style={{ fontFamily: 'Cormorant Garamond, serif', fontWeight: 300, fontStyle: 'italic', fontSize: 26, marginBottom: 18 }}>{t('Итого')}</h2>
+              <div style={{ background: 'var(--bg-3)', border: '1px solid var(--line)', padding: 24, position: 'sticky', top: 130 }}>
+                <h2 style={{ fontWeight: 500, fontSize: 20, marginBottom: 18 }}>{t('Итого')}</h2>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--ink-soft)', marginBottom: 8 }}>
                   <span>{t('Штук')}</span><span>{pieces}</span>
                 </div>
@@ -189,7 +189,7 @@ export default function CheckoutPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 10, borderTop: '1px solid var(--line)' }}>
                   <span style={{ fontSize: 14 }}>{t('Сумма')}</span>
-                  <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 26 }}>{total > 0 || !priceOnRequest ? formatPrice(total) : t('по запросу')}{total > 0 && priceOnRequest ? ' +' : ''}</span>
+                  <span style={{ fontSize: 20 }}>{total > 0 || !priceOnRequest ? formatPrice(total) : t('по запросу')}{total > 0 && priceOnRequest ? ' +' : ''}</span>
                 </div>
                 {hasBelowMin && <p className="opt-warn" style={{ marginTop: 12 }}>{t('Доберите минимальное количество по отмеченным моделям, чтобы отправить заявку.')}</p>}
                 <button type="submit" disabled={loading || hasBelowMin} className="opt-primary" style={{ width: '100%', marginTop: 20 }}>

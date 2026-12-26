@@ -1,10 +1,16 @@
 import type { Metadata, Viewport } from 'next'
+import { Montserrat } from 'next/font/google'
 import './globals.css'
 import { LangProvider } from '@/lib/i18n/client'
 import { getLang } from '@/lib/i18n/server'
 import PhotoGuard from '@/components/store/PhotoGuard'
 
-const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap'
+// Шрифт раздаётся с нашего сайта; cyrillic-ext нужен для казахских букв
+const montserrat = Montserrat({ subsets: ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'], variable: '--font-main', display: 'swap' })
+
+// Тёмная тема, если посетитель её выбрал. Скрипт стоит до содержимого, чтобы страница
+// не мигала светлой. Админка всегда светлая.
+const THEME_SCRIPT = `try{if(localStorage.getItem('theme')==='dark'&&location.pathname.indexOf('/admin')!==0)document.documentElement.dataset.theme='dark'}catch(e){}`
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://podplatiem.com'),
@@ -31,14 +37,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getLang()
   return (
-    <html lang={lang}>
+    <html lang={lang} className={montserrat.variable} suppressHydrationWarning>
       <body>
-        {/* Ранняя загрузка шрифтов: соединение и CSS шрифтов стартуют сразу,
-            не дожидаясь @import внутри globals.css */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href={FONTS_URL} />
-        <div className="app-bg" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <PhotoGuard />
         <LangProvider initial={lang}>{children}</LangProvider>
       </body>

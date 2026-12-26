@@ -68,3 +68,23 @@ export function optimizeImage(
   const sep = base.includes('?') ? '&' : '?'
   return `${base}${sep}width=${width}&height=${Math.round(width*1.5)}&resize=contain&quality=${quality}`
 }
+
+// «Слипы с кружевом, арт. 522» → название и артикул отдельно
+export function splitName(name: string): { title: string; art: string } {
+  const m = name.match(/^(.*?),\s*(арт\.?\s*.+)$/i)
+  return m ? { title: m[1], art: m[2] } : { title: name, art: '' }
+}
+
+// Русская форма множественного числа: 1 цвет, 2 цвета, 5 цветов
+export function plural(n: number, one: string, few: string, many: string): string {
+  const d = n % 10, h = n % 100
+  if (d === 1 && h !== 11) return one
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few
+  return many
+}
+
+// Цвет, чьё фото стоит главным у товара (иначе первый)
+export function defaultColorIndex(p: { images?: string[]; product_colors?: { images: string[] }[] }): number {
+  const i = (p.product_colors || []).findIndex(c => !!p.images?.[0] && c.images?.includes(p.images[0]))
+  return i >= 0 ? i : 0
+}

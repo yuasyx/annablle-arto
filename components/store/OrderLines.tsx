@@ -43,7 +43,7 @@ export default function OrderLines({ onNavigate }: { onNavigate?: () => void }) 
             </div>
             <div className="opt-line-right">
               <span>{l.unit > 0 ? formatPrice(l.total) : t('по запросу')}</span>
-              <button type="button" onClick={() => removeItem(l.product.id, l.size, l.color)}>{t('удалить')}</button>
+              <button type="button" className="text-link" onClick={() => removeItem(l.product.id, l.size, l.color)}>{t('удалить')}</button>
             </div>
           </div>
         )

@@ -6,8 +6,8 @@ import { loadProducts } from '@/lib/storefront'
 
 export default async function HomePage() {
   const [trusiki, tapki] = await Promise.all([
-    loadProducts({ section: 'trusiki', limit: 4 }),
-    loadProducts({ section: 'tapki', limit: 4 }),
+    loadProducts({ section: 'trusiki', limit: 6 }),
+    loadProducts({ section: 'tapki', limit: 6 }),
   ])
   return (
     <main>
