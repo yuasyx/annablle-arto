@@ -159,7 +159,7 @@ export default function AdminPage() {
       body: JSON.stringify({ password }),
     })
     if (res.ok) { setAuthed(true); loadData() }
-    else alert('Неверный пароль')
+    else { const data = await res.json().catch(() => ({})); alert(data?.error || 'Неверный пароль') }
   }
 
   async function loadData(silent = false) {
@@ -212,11 +212,12 @@ export default function AdminPage() {
   }
 
   async function updateOrderStatus(id: string, status: string) {
-    await fetch('/api/admin/orders', {
+    const res = await fetch('/api/admin/orders', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, status }),
     })
+    if (!res.ok) { const data = await res.json().catch(() => ({})); alert(data?.error || 'Статус не сохранён'); return }
     setOrders(prev => prev.map(o => o.id === id ? { ...o, status } : o))
   }
 
@@ -250,7 +251,7 @@ export default function AdminPage() {
           name: c.name,
           hex: c.hex || '#3a2828',
           images: (c.images || []).join('\n'),
-          sizes: uniqueSizes.length > 0 ? uniqueSizes.join(',') : 'XS,S,M,L,XL',
+          sizes: uniqueSizes.length > 0 ? uniqueSizes.join(',') : '',
         }
       })
     } else {
@@ -258,7 +259,7 @@ export default function AdminPage() {
       colors = [{
         name: 'Основной', hex: '#3a2828',
         images: (p.images || []).join('\n'),
-        sizes: allSizes.length > 0 ? allSizes.join(',') : 'XS,S,M,L,XL',
+        sizes: allSizes.length > 0 ? allSizes.join(',') : '',
       }]
     }
 
@@ -310,20 +311,19 @@ export default function AdminPage() {
         const compressed = await compressImage(file)
         console.log('Compressed size:', compressed.size)
         const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-        const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-        console.log('Uploading to path:', path)
-        const { error } = await sb.storage.from('product-images').upload(path, compressed, {
-          contentType: file.type, upsert: false,
+        // Разрешение на загрузку выдаёт сервер, снаружи хранилище закрыто
+        const res = await fetch('/api/admin/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ext }),
         })
-        if (error) {
-          console.error('Upload error full:', JSON.stringify(error))
-          alert('Ошибка загрузки ' + file.name + ': ' + error.message + '\n\nПроверь:\n1. Существует ли bucket "product-images" в Supabase Storage\n2. Есть ли политика INSERT (public upload)')
-          continue
-        }
-        console.log('Upload success, getting public URL')
-        const { data: pub } = sb.storage.from('product-images').getPublicUrl(path)
-        console.log('Public URL:', pub?.publicUrl)
-        if (pub?.publicUrl) uploadedUrls.push(pub.publicUrl)
+        const slot = await res.json().catch(() => ({}))
+        if (!res.ok) { alert('Ошибка загрузки ' + file.name + ': ' + (slot?.error || res.status)); continue }
+        const { error } = await sb.storage.from(slot.bucket).uploadToSignedUrl(slot.path, slot.token, compressed, {
+          contentType: file.type,
+        })
+        if (error) { alert('Ошибка загрузки ' + file.name + ': ' + error.message); continue }
+        uploadedUrls.push(slot.publicUrl)
         setUploadProgress({ done: i + 1, total: files.length })
       }
 
@@ -347,7 +347,6 @@ export default function AdminPage() {
 
   async function handleSaveProduct(e: React.FormEvent) {
     e.preventDefault()
-    const sb = getSupabaseClient()
 
     function slugify(s: string) {
       return s.toLowerCase().replace(/[^a-zа-яё0-9\s-]/gi, '').replace(/\s+/g, '-').replace(/[а-яё]/g, c => ({ а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya' }[c] || c))
@@ -386,42 +385,15 @@ export default function AdminPage() {
       images: mainImages,
     }
 
-    // ID товара (создаём или обновляем)
-    let productId: string
-    if (editProduct) {
-      const { error: upErr } = await (sb.from('products') as any).update(payload).eq('id', editProduct.id)
-      if (upErr) { alert('Ошибка сохранения товара: ' + upErr.message + (upErr.message.includes('price_10') ? '\n\nВыполните в Supabase SQL из файла supabase-wholesale.sql' : '')); return }
-      productId = editProduct.id
-      // чистим старые цвета и варианты
-      await sb.from('product_colors').delete().eq('product_id', productId)
-      await sb.from('product_variants').delete().eq('product_id', productId)
-    } else {
-      const { data: newP, error } = await (sb.from('products') as any).insert(payload).select().single()
-      if (error || !newP) { alert('Ошибка создания товара: ' + (error?.message || '')); return }
-      productId = newP.id
-    }
-
-    // Записываем цвета в product_colors
-    const colorRows = colors.map((c, i) => ({
-      product_id: productId,
-      name: c.name,
-      hex: c.hex,
-      images: c.images,
-      sort_order: i,
-    }))
-    const { error: colorErr } = await (sb.from('product_colors') as any).insert(colorRows)
-    if (colorErr) { alert('Ошибка сохранения цветов: ' + colorErr.message); return }
-
-    // Записываем варианты (size + color) — чтобы цвет и размер попали в фильтры каталога
-    const variantRows: { product_id: string; size: string; color: string }[] = []
-    for (const c of colors) {
-      for (const size of c.sizes) {
-        variantRows.push({ product_id: productId, size, color: c.name })
-      }
-    }
-    if (variantRows.length > 0) {
-      const { error: varErr } = await (sb.from('product_variants') as any).insert(variantRows)
-      if (varErr) { alert('Ошибка сохранения размеров: ' + varErr.message); return }
+    const res = await fetch('/api/admin/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: editProduct?.id, product: payload, colors }),
+    })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      alert(data?.error || 'Ошибка сохранения: ' + res.status)
+      return
     }
 
     setShowForm(false)
@@ -430,10 +402,12 @@ export default function AdminPage() {
 
   async function deleteProduct(id: string) {
     if (!confirm('Удалить товар?')) return
-    const sb = getSupabaseClient()
-    await sb.from('product_colors').delete().eq('product_id', id)
-    await sb.from('product_variants').delete().eq('product_id', id)
-    await sb.from('products').delete().eq('id', id)
+    const res = await fetch('/api/admin/products?id=' + encodeURIComponent(id), { method: 'DELETE' })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      alert(data?.error || 'Ошибка удаления: ' + res.status)
+      return
+    }
     loadData(true)
   }
 

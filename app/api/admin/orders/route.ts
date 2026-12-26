@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/adminAuth'
 
-export async function GET() {
+export const dynamic = 'force-dynamic'
+
+export async function GET(req: NextRequest) {
+  const denied = requireAdmin(req)
+  if (denied) return denied
   const { data, error } = await supabaseAdmin
     .from('orders')
     .select('*, order_items(*)')
@@ -12,6 +17,8 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const denied = requireAdmin(req)
+  if (denied) return denied
   const { id, status } = await req.json()
 
   const { error } = await supabaseAdmin
