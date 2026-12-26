@@ -699,3 +699,8 @@ main{animation:pageIn .6s ease both;}
   main{animation:none;}
   .opt-switch-pill,.opt-door{transition:none;}
 }
+
+/* ===== Защита фото: нельзя выделить, перетащить, сохранить долгим нажатием или распечатать ===== */
+.opt-card,.card-img,.pdp-gallery,.opt-line-img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.card-img img,.pdp-gallery img,.opt-line-img img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+@media print{.card-img img,.pdp-gallery img,.opt-line-img img{display:none!important;}}
