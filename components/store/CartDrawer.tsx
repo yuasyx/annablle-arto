@@ -38,7 +38,7 @@ export default function CartDrawer({ onClose }: { onClose: () => void }) {
         {items.length > 0 && (
           <div style={{padding:'22px 24px',borderTop:'1px solid var(--line)',display:'flex',flexDirection:'column',gap:10}}>
             <div style={{display:'flex',justifyContent:'space-between',fontFamily:'Cormorant Garamond,serif',fontSize:22}}>
-              <span>{t('Итого')}</span><span>{formatPrice(total)}{priceOnRequest ? ' +' : ''}</span>
+              <span>{t('Итого')}</span><span>{total > 0 || !priceOnRequest ? formatPrice(total) : t('по запросу')}{total > 0 && priceOnRequest ? ' +' : ''}</span>
             </div>
             <p style={{fontSize:12,color:'var(--ink-soft)'}}>{t('Доставка рассчитывается менеджером после заявки.')}</p>
             {hasBelowMin && <p className="opt-warn">{t('Доберите минимальное количество по отмеченным моделям, чтобы отправить заявку.')}</p>}

@@ -137,7 +137,7 @@ export default function OptProductDetail({ product: p, colors, related }: { prod
             <div className="opt-qty-grid">
               {sizes.map(s => (
                 <div key={s} className={`opt-qty-row ${qty[s] ? 'on' : ''}`}>
-                  <span className="opt-qty-size">{s === ONE_SIZE ? t('Единый размер') : s}</span>
+                  <span className="opt-qty-size">{s === ONE_SIZE ? t('Размер по запросу') : s}</span>
                   <div className="qty-stepper">
                     <button type="button" onClick={() => setSizeQty(s, (qty[s] || 0) - 1)} aria-label="−">−</button>
                     <input inputMode="numeric" value={qty[s] || ''} placeholder="0" onChange={e => setSizeQty(s, Number(e.target.value.replace(/\D/g, '')))} aria-label={t('Количество, размер {s}', { s })} />

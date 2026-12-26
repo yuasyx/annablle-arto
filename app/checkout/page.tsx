@@ -45,7 +45,7 @@ export default function CheckoutPage() {
 
   function messageText(number: number | string) {
     const rows = lines.map(l =>
-      `• ${l.product.name}, ${l.size === ONE_SIZE ? 'единый размер' : 'р. ' + l.size}${l.color ? ', ' + l.color : ''}: ${l.qty} шт${l.unit ? ` × ${formatPrice(l.unit)}` : ''}`)
+      `• ${l.product.name}, ${l.size === ONE_SIZE ? 'размер уточнить' : 'р. ' + l.size}${l.color ? ', ' + l.color : ''}: ${l.qty} шт${l.unit ? ` × ${formatPrice(l.unit)}` : ''}`)
     return [
       `Здравствуйте! Оптовая заявка №${number} с сайта podplatiem.com`,
       ...rows,
@@ -189,7 +189,7 @@ export default function CheckoutPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 10, borderTop: '1px solid var(--line)' }}>
                   <span style={{ fontSize: 14 }}>{t('Сумма')}</span>
-                  <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 26 }}>{formatPrice(total)}{priceOnRequest ? ' +' : ''}</span>
+                  <span style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 26 }}>{total > 0 || !priceOnRequest ? formatPrice(total) : t('по запросу')}{total > 0 && priceOnRequest ? ' +' : ''}</span>
                 </div>
                 {hasBelowMin && <p className="opt-warn" style={{ marginTop: 12 }}>{t('Доберите минимальное количество по отмеченным моделям, чтобы отправить заявку.')}</p>}
                 <button type="submit" disabled={loading || hasBelowMin} className="opt-primary" style={{ width: '100%', marginTop: 20 }}>

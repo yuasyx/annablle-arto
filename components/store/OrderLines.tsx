@@ -29,7 +29,7 @@ export default function OrderLines({ onNavigate }: { onNavigate?: () => void }) 
             <div style={{ minWidth: 0 }}>
               <h4>{l.product.name}</h4>
               <p className="opt-line-meta">
-                {l.size === ONE_SIZE ? t('Единый размер') : t('р. {s}', { s: l.size })}{l.color ? ` · ${l.color}` : ''}
+                {l.size === ONE_SIZE ? t('Размер по запросу') : t('р. {s}', { s: l.size })}{l.color ? ` · ${l.color}` : ''}
                 {l.unit > 0 && <> · {formatPrice(l.unit)}/{t('шт')}</>}
               </p>
               <div className="qty-stepper small">

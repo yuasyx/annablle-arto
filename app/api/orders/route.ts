@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     const ids = Array.from(new Set(wanted.map(i => i.product_id)))
     const { data: products, error: pErr } = await supabaseAdmin
       .from('products')
-      .select('id, name, price, price_10, price_20, min_qty, is_hidden, in_stock, categories(section)')
+      .select('*, categories(section)')
       .in('id', ids)
     if (pErr) throw pErr
 
