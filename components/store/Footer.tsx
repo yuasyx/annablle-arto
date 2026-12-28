@@ -43,7 +43,7 @@ export default function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© 2026 POD PLATIEM</span>
-        <span>ТОО «Anabel Arto Lingerie» · БИН 150740013086 · г. Алматы, ул. Навои 7, корп. 2 · +7 776 699 9905 · podplatiem@gmail.com</span>
+        <span>ИП «PodPlatiem» Токарева А.В. · ИИН 050730601799 · г. Алматы, ул. Навои 7 · +7 776 699 9905 · podplatiem@gmail.com</span>
       </div>
       </div>
     </footer>

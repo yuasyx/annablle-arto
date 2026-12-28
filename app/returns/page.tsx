@@ -65,9 +65,9 @@ export default function ReturnsPage() {
       </p>
       <h2>Реквизиты продавца</h2>
       <ul>
-        <li>Наименование: <strong>ТОО «Anabel Arto Lingerie»</strong></li>
-        <li>БИН: <strong>150740013086</strong></li>
-        <li>Адрес: <strong>г. Алматы, ул. Навои 7, корпус 2</strong></li>
+        <li>Наименование: <strong>ИП «PodPlatiem» Токарева А.В.</strong></li>
+        <li>ИИН: <strong>050730601799</strong></li>
+        <li>Адрес: <strong>г. Алматы, ул. Навои 7</strong></li>
         <li>Телефон / WhatsApp: <strong>+7 776 699 9905</strong></li>
       </ul>
 
