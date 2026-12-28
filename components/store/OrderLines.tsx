@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useCart } from '@/lib/cart'
-import { artCode, displayName, formatPrice, optimizeImage, splitName } from '@/lib/utils'
+import { artCode, displayName, formatPrice, optimizeImage, sizeLabel, splitName } from '@/lib/utils'
 import { priceLines } from '@/lib/wholesale'
 import { useT } from '@/lib/i18n/client'
 import ProductPlaceholder from './ProductPlaceholder'
@@ -30,7 +30,7 @@ export default function OrderLines({ onNavigate }: { onNavigate?: () => void }) 
               <h4>{artCode(l.product.name) ? `${t('Артикул')} ${artCode(l.product.name)}` : l.product.name}</h4>
               <p className="opt-line-meta">
                 {artCode(l.product.name) && `${splitName(l.product.name).title} · `}
-                {l.size === ONE_SIZE ? t('Размер по запросу') : t('р. {s}', { s: l.size })}{l.color ? ` · ${l.color}` : ''}
+                {l.size === ONE_SIZE ? t('Размер по запросу') : t('р. {s}', { s: sizeLabel(l.size) })}{l.color ? ` · ${l.color}` : ''}
                 {l.unit > 0 && <> · {formatPrice(l.unit)}/{t('шт')}</>}
               </p>
               <div className="qty-stepper small">

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@supabase/supabase-js'
+import { sizeLabel } from '@/lib/utils'
 import { ALL_SECTIONS, DEFAULT_MIN_QTY, productTiers } from '@/lib/wholesale'
 
 let _sb: ReturnType<typeof createClient> | null = null
@@ -532,7 +533,7 @@ export default function AdminPage() {
                         <p style={S.label}>Позиции</p>
                         {(order.order_items || []).map((it, i) => (
                           <p key={i} style={{ fontSize: 13, marginBottom: 4 }}>
-                            {it.product_name} · р. {it.size}{it.color ? ` · ${it.color}` : ''} · <b>{it.qty} шт</b>{it.price ? ` × ${formatPrice(it.price)} = ${formatPrice(it.price * it.qty)}` : ' · цена по запросу'}
+                            {it.product_name} · р. {it.size ? sizeLabel(it.size) : '—'}{it.color ? ` · ${it.color}` : ''} · <b>{it.qty} шт</b>{it.price ? ` × ${formatPrice(it.price)} = ${formatPrice(it.price * it.qty)}` : ' · цена по запросу'}
                           </p>
                         ))}
                       </div>
@@ -741,7 +742,7 @@ export default function AdminPage() {
 
                         <div style={{ marginBottom: 12 }}>
                           <label style={S.label}>Размеры этого цвета (через запятую)</label>
-                          <input style={S.input} value={c.sizes} onChange={e => updateColor(idx, 'sizes', e.target.value)} placeholder="XS,S,M,L,XL или 70B,75C,80D" />
+                          <input style={S.input} value={c.sizes} onChange={e => updateColor(idx, 'sizes', e.target.value)} placeholder="2/XS,3/S,4/M или 70B,75C,80D" />
                         </div>
 
                         <div>

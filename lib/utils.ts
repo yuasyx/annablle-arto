@@ -84,6 +84,14 @@ export function displayName(name: string): string {
   return code ? `Артикул ${code}, ${splitName(name).title.toLowerCase()}` : name
 }
 
+// Российский размер в скобках: «2/XS» → «2/XS (42)», «XL» → «XL (50)».
+// В базе лежит размер поставщика; размеры бюстгальтеров (1, 2, 70B) показываем как есть.
+const RU_SIZE: Record<string, number> = { XS: 42, S: 44, M: 46, L: 48, XL: 50, XXL: 52, '2XL': 52, '3XL': 54, '4XL': 56, '5XL': 58 }
+export function sizeLabel(size: string): string {
+  const ru = RU_SIZE[size.split('/').pop()!.trim().toUpperCase()]
+  return ru ? `${size} (${ru})` : size
+}
+
 // Русская форма множественного числа: 1 цвет, 2 цвета, 5 цветов
 export function plural(n: number, one: string, few: string, many: string): string {
   const d = n % 10, h = n % 100

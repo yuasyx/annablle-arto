@@ -2,7 +2,7 @@
 import { ReactNode, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { Product } from '@/lib/supabase'
-import { artCode, defaultColorIndex, displayName, formatPrice, optimizeImage, splitName } from '@/lib/utils'
+import { artCode, defaultColorIndex, displayName, formatPrice, optimizeImage, sizeLabel, splitName } from '@/lib/utils'
 import { useCart } from '@/lib/cart'
 import { useT } from '@/lib/i18n/client'
 import { showInStock, minQty, productTiers, unitPrice, SALES_MODE, ONE_SIZE } from '@/lib/wholesale'
@@ -153,8 +153,8 @@ export default function ProductOrder({ product: p, initialColor, asPage = false,
             <div className="size-grid">
               {sizes.map(s => (
                 <label key={s} className={`size-box ${qty[s] ? 'on' : ''}`}>
-                  <span>{s}</span>
-                  <input inputMode="numeric" value={qty[s] || ''} placeholder="0" onChange={e => setSizeQty(s, parse(e.target.value))} aria-label={t('Количество, размер {s}', { s })} />
+                  <span>{sizeLabel(s)}</span>
+                  <input inputMode="numeric" value={qty[s] || ''} placeholder="0" onChange={e => setSizeQty(s, parse(e.target.value))} aria-label={t('Количество, размер {s}', { s: sizeLabel(s) })} />
                 </label>
               ))}
             </div>

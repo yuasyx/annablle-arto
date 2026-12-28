@@ -184,7 +184,7 @@ html[data-theme="dark"] .theme-btn .i-moon{display:none;}
 .pdp-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;}
 .pdp-label b{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink);}
 .color-row{display:flex;flex-wrap:wrap;gap:4px;margin-left:-5px;}
-.size-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+.size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:5px;}
 .size-box{display:block;border:1px solid var(--line);text-align:center;padding:7px 4px 5px;cursor:text;}
 .size-box.on,.size-box:focus-within{border-color:var(--ink);}
 .size-box span{display:block;font-size:12px;color:var(--ink-soft);}
